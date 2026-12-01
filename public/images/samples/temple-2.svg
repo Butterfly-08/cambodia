@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Sample pillared temple mandapam illustration">
+  <rect width="640" height="400" fill="#FAF6EE"/>
+  <rect x="0" y="310" width="640" height="90" fill="#E2D7C5"/>
+  <rect x="130" y="150" width="380" height="26" fill="#5E1914"/>
+  <polygon points="110,150 320,90 530,150" fill="#C59B27"/>
+  <g fill="#5C534E">
+    <rect x="160" y="176" width="24" height="134"/>
+    <rect x="250" y="176" width="24" height="134"/>
+    <rect x="366" y="176" width="24" height="134"/>
+    <rect x="456" y="176" width="24" height="134"/>
+  </g>
+</svg>
+

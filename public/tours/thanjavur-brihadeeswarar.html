@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanjavur Brihadeeswarar Temple — 3D Architectural Tour</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Cinzel, Plus Jakarta Sans & Noto Sans Tamil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #16100c;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Cinzel', serif;
+        }
+        .font-tamil {
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        /* Custom subtle scrollbar for info card on small screens */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(217, 155, 78, 0.5);
+            border-radius: 4px;
+        }
+        /* Glassmorphism Chola Heritage Card */
+        .chola-glass {
+            background: linear-gradient(145deg, rgba(28, 20, 15, 0.86) 0%, rgba(18, 12, 9, 0.92) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(218, 165, 85, 0.32);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 224, 168, 0.15);
+        }
+        .gold-glow {
+            box-shadow: 0 0 18px rgba(218, 165, 85, 0.35);
+        }
+    </style>
+</head>
+<body class="text-amber-50 antialiased">
+
+    <!-- 3D Viewport Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Header Overlay -->
+    <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-4 sm:px-8 pt-4 sm:pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Title Branding -->
+        <div class="pointer-events-auto inline-flex flex-col">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rotate-45 bg-amber-400 inline-block shadow-[0_0_10px_#fbbf24]"></span>
+                <span class="text-xs uppercase tracking-[0.25em] text-amber-300/90 font-semibold">UNESCO World Heritage • 1010 CE</span>
+            </div>
+            <h1 class="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-wide text-amber-50 drop-shadow-md mt-0.5">
+                Brihadeeswarar Temple
+            </h1>
+            <p class="font-tamil text-xs sm:text-sm text-amber-200/80 tracking-wide">
+                தஞ்சை பெருவுடையார் திருக்கோயில் • Periya Kovil
+            </p>
+        </div>
+
+        <!-- Auto-Play & Camera Reset Controls -->
+        <div class="pointer-events-auto flex items-center gap-2.5 self-start sm:self-center">
+            <a href="/" aria-label="Return to Aalaya Sankalpa home page" class="chola-glass px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-100 hover:text-amber-300 hover:border-amber-400/60 transition-all">
+                ← Back to Home
+            </a>
+            <button id="autoplay-btn" class="chola-glass px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-100 hover:text-amber-300 hover:border-amber-400/60 transition-all flex items-center gap-2 cursor-pointer">
+                <span id="autoplay-dot" class="w-2 h-2 rounded-full bg-amber-500/50 transition-colors"></span>
+                <span id="autoplay-label">Auto-Play Tour</span>
+            </button>
+            <button id="toggle-card-btn" title="Toggle Info Panel" class="chola-glass p-2 rounded-full text-amber-200 hover:text-amber-400 transition-all cursor-pointer">
+                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Architectural Stop Information Card -->
+    <aside id="info-card" class="fixed z-20 left-4 right-4 sm:left-8 sm:right-auto bottom-24 sm:bottom-28 sm:w-[410px] md:w-[440px] max-h-[48vh] sm:max-h-[62vh] overflow-y-auto custom-scroll chola-glass rounded-2xl p-5 sm:p-6 transition-all duration-500 ease-out">
+        <!-- Step Badge & Tamil Subtitle -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="step-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                Stop 01 / 07
+            </span>
+            <span id="stop-tamil" class="font-tamil text-xs sm:text-sm text-amber-300/90 font-medium">
+                முழு வளாகக் காட்சி
+            </span>
+        </div>
+
+        <!-- Architectural Title -->
+        <h2 id="stop-title" class="font-display text-lg sm:text-xl md:text-2xl font-bold text-amber-50 leading-snug">
+            Full Complex Aerial Overview
+        </h2>
+
+        <!-- Architectural Dimensions & Key Facts Pills -->
+        <div id="stop-specs" class="flex flex-wrap gap-1.5 my-3">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Divider -->
+        <div class="h-px w-full bg-gradient-to-r from-amber-400/40 via-amber-200/15 to-transparent my-3"></div>
+
+        <!-- Historical & Architectural Description -->
+        <p id="stop-desc" class="text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+            <!-- Dynamically populated -->
+        </p>
+
+        <!-- Engineering Highlight Box -->
+        <div class="mt-3.5 p-3 rounded-xl bg-amber-950/50 border border-amber-500/20 flex items-start gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p id="stop-highlight" class="text-[11px] sm:text-xs text-amber-200/90 leading-relaxed">
+                <!-- Dynamically populated -->
+            </p>
+        </div>
+    </aside>
+
+    <!-- Bottom Guided Tour Navigation Dock -->
+    <nav aria-label="Temple Tour Navigation" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl chola-glass rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Previous Button -->
+        <button id="prev-btn" class="px-3 sm:px-4 py-2 rounded-xl bg-amber-900/40 hover:bg-amber-700/50 active:scale-95 border border-amber-400/25 text-amber-100 text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Step Progress Dots & Bar -->
+        <div class="flex flex-col items-center flex-1 min-w-0">
+            <div id="step-dots" class="flex items-center justify-center gap-1.5 sm:gap-2.5">
+                <!-- 7 Interactive Dots generated by JS -->
+            </div>
+            <!-- Auto-play progress bar -->
+            <div class="w-full max-w-[180px] h-1 bg-amber-950/80 rounded-full overflow-hidden mt-2">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 14.28%;"></div>
+            </div>
+        </div>
+
+        <!-- Next Button -->
+        <button id="next-btn" class="px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 active:scale-95 text-stone-950 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg shadow-amber-950/50 cursor-pointer shrink-0">
+            <span>Next</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Subtle Interaction Hint (Desktop) -->
+    <div class="hidden md:flex fixed bottom-6 right-8 z-10 pointer-events-none items-center gap-2 text-[11px] text-amber-200/50">
+        <span>Drag to orbit • Scroll to zoom •</span>
+        <kbd class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/20 text-amber-300/70">←</kbd>
+        <kbd class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/20 text-amber-300/70">→</kbd>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ARCHITECTURAL TOUR DATA (7 SEQUENTIAL STOPS)
+        // =========================================================================
+        const TOUR_STOPS = [
+            {
+                id: 1,
+                title: "Full Complex Aerial Overview",
+                tamil: "தஞ்சை பெருவுடையார் கோயில் வளாகம்",
+                specs: ["Built: 1003–1010 CE", "Patron: Rajaraja Chola I", "Granite: ~130,000 Tons"],
+                description: "Commissioned by Emperor Rajaraja Chola I, the Brihadeeswarar Temple stands as the pinnacle of Dravidian Chola architecture. Oriented along an east–west axial plan, the fortified rectangular courtyard spans 240m × 120m.",
+                highlight: "Constructed entirely out of interlocking granite blocks without mortar—despite Thanjavur having no granite quarries within 60 km.",
+                camPos: new THREE.Vector3(78, 54, 88),
+                targetPos: new THREE.Vector3(0, 10, -4),
+                focusZone: "all"
+            },
+            {
+                id: 2,
+                title: "Keralantakan & Rajarajan Tiruvasal",
+                tamil: "கேரளாந்தகன் & இராசராசன் திருவாயில்",
+                specs: ["2 Monumental Gopurams", "5-Tiered & 3-Tiered Towers", "East Axial Entrance"],
+                description: "Visitors enter the sacred enclosure through two sequential east-facing gateways: the outer Keralantakan Tiruvasal—commemorating Rajaraja's victory over the Cheras—followed by the inner Rajarajan Tiruvasal adorned with Shaivite carvings.",
+                highlight: "Unlike later Nayak and Vijayanagara temples where outer gopurams dwarf the sanctum, Chola architecture keeps the entrance towers subordinate to the main Sri Vimana.",
+                camPos: new THREE.Vector3(34, 18, 86),
+                targetPos: new THREE.Vector3(0, 11, 56),
+                focusZone: "gopurams"
+            },
+            {
+                id: 3,
+                title: "Nandi Mandapam",
+                tamil: "நந்தி மண்டபம்",
+                specs: ["Height: 13 ft (4 m)", "Length: 16 ft (4.9 m)", "Weight: ~25 Tons"],
+                description: "Aligned directly on the central axis gazing toward the sanctum sits a colossal monolithic statue of Nandi, Lord Shiva's sacred bull mount, housed beneath an ornate 16-pillared Nayak-era pavilion.",
+                highlight: "Carved out of a single solid block of gneiss granite, the sacred Nandi faces the main Lingam across the open courtyard.",
+                camPos: new THREE.Vector3(17, 11, 35),
+                targetPos: new THREE.Vector3(0, 6.5, 22),
+                focusZone: "nandi"
+            },
+            {
+                id: 4,
+                title: "Maha Mandapam & Mukha Mandapam",
+                tamil: "மகா மண்டபம் & முக மண்டபம்",
+                specs: ["Axial Pillared Halls", "Elevated Granite Adhishthana", "Twin Dvarapalas"],
+                description: "Ascending the grand stone steps flanked by guardian Dvarapalas, devotees pass through the Mukha Mandapam (front porch) and the columned Maha Mandapam (great assembly hall) leading toward the Ardha Mandapam and inner sanctum.",
+                highlight: "The outer walls feature double-storied niches housing sculptures of Shiva in diverse iconographic forms alongside Chola royal inscriptions.",
+                camPos: new THREE.Vector3(26, 15, 16),
+                targetPos: new THREE.Vector3(0, 8, -4),
+                focusZone: "mandapam"
+            },
+            {
+                id: 5,
+                title: "Sri Vimana (Main Sanctum Tower)",
+                tamil: "ஸ்ரீ விமானம் (கருவறை கோபுரம்)",
+                specs: ["Height: 216 ft (66 m)", "13 Diminishing Talas", "Hollow Corbelled Core"],
+                description: "Rising dramatically above the Garbhagriha (sanctum sanctorum), the 216-foot Sri Vimana is one of the tallest temple towers in the world. Its square pyramidal profile rises through 13 meticulously carved tiers (talas).",
+                highlight: "Engineered with a hollow interior shaft using interlocking corbelled granite stones to dramatically reduce vertical dead weight.",
+                camPos: new THREE.Vector3(38, 28, -2),
+                targetPos: new THREE.Vector3(0, 22, -26),
+                focusZone: "vimana"
+            },
+            {
+                id: 6,
+                title: "Kumbam / Capstone & Kalasam",
+                tamil: "சிகரம் & பொற்கலசம் (80 டன்)",
+                specs: ["Monolithic Weight: ~80 Tons", "Octagonal Shikara Dome", "Gilded Copper Kalasam"],
+                description: "Crowning the summit of the Sri Vimana is an octagonal dome-shaped granite shikara (capstone) weighing approximately 80 tons, topped by a 3.8-meter gilded copper stupi (finial) gleaming in the golden sunlight.",
+                highlight: "Historical tradition records that this 80-ton monolith was hauled to the summit along a 6.4-kilometer earthen inclined ramp starting from Sarapallam.",
+                camPos: new THREE.Vector3(19, 49, -10),
+                targetPos: new THREE.Vector3(0, 41, -26),
+                focusZone: "kumbam"
+            },
+            {
+                id: 7,
+                title: "Prakaram & Sub-Shrines",
+                tamil: "திருச்சுற்று மாளிகை & துணை சந்நிதிகள்",
+                specs: ["Cloistered Pillared Corridor", "Chandikeswarar Shrine", "Brihannayaki Amman Shrine"],
+                description: "Surrounding the courtyard is a continuous pillared cloister (Thiruchuttu Maligai) lined with sacred Lingams and ancient Chola murals. Key sub-shrines include Chandikeswarar to the north, Amman to the northwest, and Subrahmanyar.",
+                highlight: "The circumambulatory passage walls preserve rare 11th-century Chola frescoes beneath later Nayak paintings.",
+                camPos: new THREE.Vector3(-46, 24, 18),
+                targetPos: new THREE.Vector3(-14, 7, -14),
+                focusZone: "prakaram"
+            }
+        ];
+
+        // =========================================================================
+        // 2. PROCEDURAL TEXTURES & MATERIALS (GOLDEN-HOUR GRANITE & SANDSTONE)
+        // =========================================================================
+        function createGraniteTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Base warm ochre sandstone/granite tone
+            ctx.fillStyle = '#b98756';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtle granite grain & mineral speckles
+            for (let i = 0; i < 16000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const size = Math.random() * 2.2;
+                const shade = Math.random();
+                if (shade < 0.33) ctx.fillStyle = 'rgba(72, 48, 28, 0.16)';
+                else if (shade < 0.66) ctx.fillStyle = 'rgba(235, 192, 138, 0.14)';
+                else ctx.fillStyle = 'rgba(145, 98, 56, 0.15)';
+                ctx.fillRect(x, y, size, size);
+            }
+
+            // Ashlar granite block courses (mortarless dry-stone joints)
+            ctx.strokeStyle = 'rgba(58, 37, 20, 0.32)';
+            ctx.lineWidth = 1.5;
+            const rows = 16;
+            const rowH = 512 / rows;
+            for (let r = 0; r < rows; r++) {
+                const y = r * rowH;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(512, y);
+                ctx.stroke();
+
+                const cols = 8;
+                const colW = 512 / cols;
+                const offset = (r % 2) * (colW * 0.5);
+                for (let c = 0; c <= cols; c++) {
+                    const x = (c * colW + offset) % 512;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y + rowH);
+                    ctx.stroke();
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 3);
+            return tex;
+        }
+
+        function createCourtyardFloorTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#c49a6c';
+            ctx.fillRect(0, 0, 512, 512);
+
+            for (let i = 0; i < 14000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(92, 65, 38, 0.12)' : 'rgba(242, 210, 170, 0.14)';
+                ctx.fillRect(x, y, 2, 2);
+            }
+
+            // Stone slab paving grid
+            ctx.strokeStyle = 'rgba(84, 58, 34, 0.25)';
+            ctx.lineWidth = 1.5;
+            const step = 32;
+            for (let i = 0; i <= 512; i += step) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(16, 10);
+            return tex;
+        }
+
+        // =========================================================================
+        // 3. THREE.JS SCENE, LIGHTING & PROCEDURAL BRIHADEESWARAR COMPLEX
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        let currentStopIndex = 0;
+        let isAutoPlaying = false;
+        let autoPlayTimer = 0;
+        const AUTO_PLAY_DURATION = 7.5; // seconds per stop
+
+        // Smooth camera interpolation targets
+        const targetCamPos = TOUR_STOPS[0].camPos.clone();
+        const targetLookAt = TOUR_STOPS[0].targetPos.clone();
+        let isTransitioning = false;
+
+        // Highlight beacon ring & interactive point light
+        let focusRing, focusLight, kalasamMesh;
+        const zoneAnchors = {};
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene with warm golden-hour atmospheric haze
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x281910);
+            scene.fog = new THREE.FogExp2(0x3a2314, 0.0036);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 600);
+            camera.position.copy(TOUR_STOPS[0].camPos);
+
+            // Renderer with high-DPI & soft shadows
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+            container.appendChild(renderer.domElement);
+
+            // OrbitControls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.055;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03; // Prevent clipping below ground
+            controls.minDistance = 8;
+            controls.maxDistance = 175;
+            controls.target.copy(TOUR_STOPS[0].targetPos);
+
+            // Cancel auto-transition if user manually grabs orbit controls
+            controls.addEventListener('start', () => {
+                isTransitioning = false;
+            });
+
+            // Lighting: Golden Hour Sun + Warm Bounce Fill
+            setupLighting();
+
+            // Build Architectural Temple Complex
+            buildTempleComplex();
+
+            // Build Subtle Golden Highlight Beacon
+            setupFocusIndicator();
+
+            // Resize listener
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function setupLighting() {
+            // Hemisphere sky-to-sandstone ambient fill
+            const hemiLight = new THREE.HemisphereLight(0xffdca8, 0x5c381e, 0.72);
+            hemiLight.position.set(0, 80, 0);
+            scene.add(hemiLight);
+
+            // Low-angle Golden Hour Sun casting dramatic temple shadows
+            const sunLight = new THREE.DirectionalLight(0xffc978, 1.85);
+            sunLight.position.set(75, 62, 55);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 10;
+            sunLight.shadow.camera.far = 230;
+            const d = 88;
+            sunLight.shadow.camera.left = -d;
+            sunLight.shadow.camera.right = d;
+            sunLight.shadow.camera.top = d;
+            sunLight.shadow.camera.bottom = -d;
+            sunLight.shadow.bias = -0.0005;
+            scene.add(sunLight);
+
+            // Warm rim light from opposite side for sculptural depth
+            const rimLight = new THREE.DirectionalLight(0xe08a4f, 0.55);
+            rimLight.position.set(-70, 35, -60);
+            scene.add(rimLight);
+
+            // Atmospheric Golden Horizon Sky Dome
+            const skyGeo = new THREE.SphereGeometry(280, 32, 20);
+            const skyCanvas = document.createElement('canvas');
+            skyCanvas.width = 32;
+            skyCanvas.height = 256;
+            const sCtx = skyCanvas.getContext('2d');
+            const grad = sCtx.createLinearGradient(0, 0, 0, 256);
+            grad.addColorStop(0.0, '#130e17');
+            grad.addColorStop(0.35, '#2d1c1b');
+            grad.addColorStop(0.52, '#7d4423');
+            grad.addColorStop(0.62, '#d6823a');
+            grad.addColorStop(1.0, '#2a180d');
+            sCtx.fillStyle = grad;
+            sCtx.fillRect(0, 0, 32, 256);
+            const skyTex = new THREE.CanvasTexture(skyCanvas);
+            const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false });
+            scene.add(new THREE.Mesh(skyGeo, skyMat));
+        }
+
+        function buildTempleComplex() {
+            const graniteTex = createGraniteTexture();
+            const floorTex = createCourtyardFloorTexture();
+
+            // Shared Heritage Materials
+            const sandstoneMat = new THREE.MeshStandardMaterial({
+                map: graniteTex,
+                color: 0xd8a36c,
+                roughness: 0.78,
+                metalness: 0.06
+            });
+
+            const carvedDarkMat = new THREE.MeshStandardMaterial({
+                map: graniteTex,
+                color: 0xa67342,
+                roughness: 0.85,
+                metalness: 0.08
+            });
+
+            const darkBasaltMat = new THREE.MeshStandardMaterial({
+                color: 0x38322e,
+                roughness: 0.42,
+                metalness: 0.22
+            });
+
+            const goldMat = new THREE.MeshStandardMaterial({
+                color: 0xffcf54,
+                emissive: 0x6b4200,
+                emissiveIntensity: 0.35,
+                roughness: 0.22,
+                metalness: 0.88
+            });
+
+            const floorMat = new THREE.MeshStandardMaterial({
+                map: floorTex,
+                color: 0xc99c6b,
+                roughness: 0.88,
+                metalness: 0.04
+            });
+
+            // -----------------------------------------------------------------
+            // A. OUTER GROUNDS & PAVED COURTYARD (240m x 120m proportional)
+            // -----------------------------------------------------------------
+            const outerGround = new THREE.Mesh(
+                new THREE.PlaneGeometry(520, 520),
+                new THREE.MeshStandardMaterial({ color: 0x3b2818, roughness: 0.95 })
+            );
+            outerGround.rotation.x = -Math.PI / 2;
+            outerGround.position.y = -0.2;
+            outerGround.receiveShadow = true;
+            scene.add(outerGround);
+
+            // Inner sacred granite courtyard (Width X: 74, Length Z: 136)
+            const courtyard = new THREE.Mesh(new THREE.BoxGeometry(74, 0.4, 136), floorMat);
+            courtyard.position.set(0, 0, 4);
+            courtyard.receiveShadow = true;
+            scene.add(courtyard);
+
+            // Raised central axial processional pathway
+            const axialPath = new THREE.Mesh(new THREE.BoxGeometry(10, 0.15, 118), carvedDarkMat);
+            axialPath.position.set(0, 0.22, 10);
+            axialPath.receiveShadow = true;
+            scene.add(axialPath);
+
+            // -----------------------------------------------------------------
+            // B. PERIMETER ENCLOSURE WALLS & CLOISTERED PRAKARAM (STOP 7)
+            // -----------------------------------------------------------------
+            const prakaramGroup = new THREE.Group();
+            const wallHeight = 6.5;
+            const courtyardHalfW = 37;
+            const courtyardMinZ = -64;
+            const courtyardMaxZ = 72;
+            const courtyardLen = courtyardMaxZ - courtyardMinZ;
+            const courtyardCenterZ = (courtyardMaxZ + courtyardMinZ) / 2;
+
+            // North Wall (-X), South Wall (+X), West Rear Wall (-Z)
+            const westWall = new THREE.Mesh(new THREE.BoxGeometry(76, wallHeight, 2.2), sandstoneMat);
+            westWall.position.set(0, wallHeight / 2, courtyardMinZ);
+            westWall.castShadow = true; westWall.receiveShadow = true;
+            prakaramGroup.add(westWall);
+
+            const northWall = new THREE.Mesh(new THREE.BoxGeometry(2.2, wallHeight, courtyardLen), sandstoneMat);
+            northWall.position.set(-courtyardHalfW, wallHeight / 2, courtyardCenterZ);
+            northWall.castShadow = true; northWall.receiveShadow = true;
+            prakaramGroup.add(northWall);
+
+            const southWall = new THREE.Mesh(new THREE.BoxGeometry(2.2, wallHeight, courtyardLen), sandstoneMat);
+            southWall.position.set(courtyardHalfW, wallHeight / 2, courtyardCenterZ);
+            southWall.castShadow = true; southWall.receiveShadow = true;
+            prakaramGroup.add(southWall);
+
+            // East Front Enclosure Wall with entrance opening
+            const eastWallLeft = new THREE.Mesh(new THREE.BoxGeometry(30, wallHeight, 2.2), sandstoneMat);
+            eastWallLeft.position.set(-22, wallHeight / 2, courtyardMaxZ);
+            eastWallLeft.castShadow = true; eastWallLeft.receiveShadow = true;
+            prakaramGroup.add(eastWallLeft);
+
+            const eastWallRight = new THREE.Mesh(new THREE.BoxGeometry(30, wallHeight, 2.2), sandstoneMat);
+            eastWallRight.position.set(22, wallHeight / 2, courtyardMaxZ);
+            eastWallRight.castShadow = true; eastWallRight.receiveShadow = true;
+            prakaramGroup.add(eastWallRight);
+
+            // Cloistered Pillared Corridor Roof & Colonnade along North, South & West
+            const roofNorth = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, courtyardLen - 4), carvedDarkMat);
+            roofNorth.position.set(-courtyardHalfW + 3.2, 5.2, courtyardCenterZ);
+            roofNorth.castShadow = true; roofNorth.receiveShadow = true;
+            prakaramGroup.add(roofNorth);
+
+            const roofSouth = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.8, courtyardLen - 4), carvedDarkMat);
+            roofSouth.position.set(courtyardHalfW - 3.2, 5.2, courtyardCenterZ);
+            roofSouth.castShadow = true; roofSouth.receiveShadow = true;
+            prakaramGroup.add(roofSouth);
+
+            const roofWest = new THREE.Mesh(new THREE.BoxGeometry(72, 0.8, 6.5), carvedDarkMat);
+            roofWest.position.set(0, 5.2, courtyardMinZ + 3.2);
+            roofWest.castShadow = true; roofWest.receiveShadow = true;
+            prakaramGroup.add(roofWest);
+
+            // Cloister Pillars
+            const pillarGeo = new THREE.BoxGeometry(0.65, 4.8, 0.65);
+            for (let z = -58; z <= 66; z += 5.5) {
+                const pN = new THREE.Mesh(pillarGeo, sandstoneMat);
+                pN.position.set(-courtyardHalfW + 5.6, 2.5, z);
+                pN.castShadow = true;
+                prakaramGroup.add(pN);
+
+                const pS = new THREE.Mesh(pillarGeo, sandstoneMat);
+                pS.position.set(courtyardHalfW - 5.6, 2.5, z);
+                pS.castShadow = true;
+                prakaramGroup.add(pS);
+            }
+            for (let x = -30; x <= 30; x += 5.5) {
+                const pW = new THREE.Mesh(pillarGeo, sandstoneMat);
+                pW.position.set(x, 2.5, courtyardMinZ + 5.6);
+                pW.castShadow = true;
+                prakaramGroup.add(pW);
+            }
+
+            // Sub-Shrines inside Courtyard (Chandikeswarar, Amman & Subrahmanyar)
+            function createSubShrine(x, z, scale = 1) {
+                const shrine = new THREE.Group();
+                const base = new THREE.Mesh(new THREE.BoxGeometry(7 * scale, 3.8 * scale, 7 * scale), sandstoneMat);
+                base.position.y = 1.9 * scale;
+                base.castShadow = true; base.receiveShadow = true;
+                shrine.add(base);
+
+                for (let t = 0; t < 3; t++) {
+                    const w = (5.4 - t * 1.3) * scale;
+                    const tier = new THREE.Mesh(new THREE.BoxGeometry(w, 1.4 * scale, w), carvedDarkMat);
+                    tier.position.y = (4.4 + t * 1.3) * scale;
+                    tier.castShadow = true;
+                    shrine.add(tier);
+                }
+                const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * scale, 8, 8), sandstoneMat);
+                dome.position.y = 8.4 * scale;
+                shrine.add(dome);
+
+                const finial = new THREE.Mesh(new THREE.ConeGeometry(0.35 * scale, 1.1 * scale, 8), goldMat);
+                finial.position.y = 9.8 * scale;
+                shrine.add(finial);
+
+                shrine.position.set(x, 0.2, z);
+                return shrine;
+            }
+
+            // Chandikeswarar Shrine (North of Sanctum)
+            prakaramGroup.add(createSubShrine(-16.5, -24, 0.85));
+            // Brihannayaki Amman Shrine (Northwest Courtyard)
+            prakaramGroup.add(createSubShrine(-21, -2, 1.25));
+            // Subrahmanyar Shrine (Northwest Corner)
+            prakaramGroup.add(createSubShrine(-21, -43, 1.05));
+            // Karuvurar / Ganesha Shrine (Southwest)
+            prakaramGroup.add(createSubShrine(21, -40, 0.9));
+
+            scene.add(prakaramGroup);
+            zoneAnchors.prakaram = new THREE.Vector3(-19, 1, -14);
+
+            // -----------------------------------------------------------------
+            // C. KERALANTAKAN & RAJARAJAN TIRUVASAL GOPURAMS (STOP 2)
+            // -----------------------------------------------------------------
+            function createGopuram(zPos, width, depth, tiers, heightScale) {
+                const gopuram = new THREE.Group();
+                const baseH = 6.5 * heightScale;
+
+                // Left & Right Stone Jambs forming central gateway passage
+                const pierW = (width - 4.4) / 2;
+                const leftPier = new THREE.Mesh(new THREE.BoxGeometry(pierW, baseH, depth), sandstoneMat);
+                leftPier.position.set(-(width / 2 - pierW / 2), baseH / 2, 0);
+                leftPier.castShadow = true; leftPier.receiveShadow = true;
+                gopuram.add(leftPier);
+
+                const rightPier = new THREE.Mesh(new THREE.BoxGeometry(pierW, baseH, depth), sandstoneMat);
+                rightPier.position.set((width / 2 - pierW / 2), baseH / 2, 0);
+                rightPier.castShadow = true; rightPier.receiveShadow = true;
+                gopuram.add(rightPier);
+
+                // Heavy Lintel Bridge over Gateway
+                const lintel = new THREE.Mesh(new THREE.BoxGeometry(width + 0.8, 1.8 * heightScale, depth + 0.8), carvedDarkMat);
+                lintel.position.set(0, baseH + 0.6 * heightScale, 0);
+                lintel.castShadow = true;
+                gopuram.add(lintel);
+
+                // Stepped Rectangular Gopuram Tiers
+                let curY = baseH + 1.5 * heightScale;
+                for (let i = 0; i < tiers; i++) {
+                    const ratio = 1 - (i / (tiers + 1.2)) * 0.55;
+                    const tW = width * ratio;
+                    const tD = depth * ratio;
+                    const tH = 2.3 * heightScale;
+
+                    const tier = new THREE.Mesh(new THREE.BoxGeometry(tW, tH, tD), i % 2 === 0 ? sandstoneMat : carvedDarkMat);
+                    tier.position.y = curY + tH / 2;
+                    tier.castShadow = true; tier.receiveShadow = true;
+                    gopuram.add(tier);
+
+                    // Miniature decorative kudu/pilaster projections along tier
+                    const cornice = new THREE.Mesh(new THREE.BoxGeometry(tW + 0.6, 0.45, tD + 0.6), carvedDarkMat);
+                    cornice.position.y = curY + tH;
+                    gopuram.add(cornice);
+
+                    curY += tH + 0.25;
+                }
+
+                // Barrel-Vaulted Sala Roof at Gopuram Summit
+                const topW = width * 0.44;
+                const topD = depth * 0.44;
+                const salaGeo = new THREE.CylinderGeometry(topD * 0.52, topD * 0.52, topW, 12);
+                salaGeo.rotateZ(Math.PI / 2);
+                const sala = new THREE.Mesh(salaGeo, sandstoneMat);
+                sala.position.y = curY + topD * 0.35;
+                sala.castShadow = true;
+                gopuram.add(sala);
+
+                // Row of 5 Golden Kalasams along the Sala ridge
+                for (let k = -2; k <= 2; k++) {
+                    const kalasam = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.25, 8), goldMat);
+                    kalasam.position.set(k * (topW * 0.18), curY + topD * 0.85 + 0.5, 0);
+                    gopuram.add(kalasam);
+                }
+
+                gopuram.position.set(0, 0.2, zPos);
+                return gopuram;
+            }
+
+            // Outer Keralantakan Tiruvasal (5-tiered)
+            scene.add(createGopuram(71, 18, 10, 5, 1.05));
+            // Inner Rajarajan Tiruvasal (3-tiered)
+            scene.add(createGopuram(44, 15, 8.5, 3, 0.92));
+            zoneAnchors.gopurams = new THREE.Vector3(0, 1, 57);
+
+            // -----------------------------------------------------------------
+            // D. NANDI MANDAPAM & MONOLITHIC BULL STATUE (STOP 3)
+            // -----------------------------------------------------------------
+            const nandiGroup = new THREE.Group();
+            nandiGroup.position.set(0, 0.2, 22);
+
+            // Ornate Stone Platform
+            const nandiPlinth = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.6, 13.5), carvedDarkMat);
+            nandiPlinth.position.y = 0.8;
+            nandiPlinth.castShadow = true; nandiPlinth.receiveShadow = true;
+            nandiGroup.add(nandiPlinth);
+
+            // 12 Perimeter Pillars supporting Pavilion Roof
+            const nPillarGeo = new THREE.CylinderGeometry(0.32, 0.38, 6.2, 10);
+            const pxCoords = [-4.6, -1.6, 1.6, 4.6];
+            const pzCoords = [-5.6, -1.9, 1.9, 5.6];
+            pxCoords.forEach((px, xi) => {
+                pzCoords.forEach((pz, zi) => {
+                    if (xi === 0 || xi === 3 || zi === 0 || zi === 3) {
+                        const p = new THREE.Mesh(nPillarGeo, sandstoneMat);
+                        p.position.set(px, 4.6, pz);
+                        p.castShadow = true;
+                        nandiGroup.add(p);
+                    }
+                });
+            });
+
+            // Pavilion Flat & Tiered Cornice Roof
+            const nRoofBase = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.9, 14.2), sandstoneMat);
+            nRoofBase.position.y = 8.0;
+            nRoofBase.castShadow = true;
+            nandiGroup.add(nRoofBase);
+
+            const nRoofCap = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.1, 11.4), carvedDarkMat);
+            nRoofCap.position.y = 8.9;
+            nRoofCap.castShadow = true;
+            nandiGroup.add(nRoofCap);
+
+            // Sculptural Monolithic Nandi Statue (facing -Z toward the Sri Vimana)
+            const nandiStatue = new THREE.Group();
+            nandiStatue.position.set(0, 2.2, 0.4);
+
+            // Pedestal for Nandi
+            const bullBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 5.6), carvedDarkMat);
+            bullBase.position.y = -0.2;
+            nandiStatue.add(bullBase);
+
+            // Couched Torso
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.3, 4.6), darkBasaltMat);
+            body.position.set(0, 1.2, 0.2);
+            body.castShadow = true;
+            nandiStatue.add(body);
+
+            // Sacred Hump (Kakud)
+            const hump = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), darkBasaltMat);
+            hump.scale.set(1.05, 1.15, 1.1);
+            hump.position.set(0, 2.45, -0.95);
+            hump.castShadow = true;
+            nandiStatue.add(hump);
+
+            // Neck & Noble Head facing -Z
+            const neck = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.0, 1.6), darkBasaltMat);
+            neck.position.set(0, 2.1, -2.1);
+            neck.rotation.x = -0.25;
+            nandiStatue.add(neck);
+
+            const head = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.4, 2.1), darkBasaltMat);
+            head.position.set(0, 2.55, -3.05);
+            head.castShadow = true;
+            nandiStatue.add(head);
+
+            // Curved Horns & Ears
+            const hornGeo = new THREE.ConeGeometry(0.16, 1.1, 8);
+            const leftHorn = new THREE.Mesh(hornGeo, darkBasaltMat);
+            leftHorn.position.set(-0.62, 3.35, -2.7);
+            leftHorn.rotation.set(0.3, 0, 0.45);
+            nandiStatue.add(leftHorn);
+
+            const rightHorn = new THREE.Mesh(hornGeo, darkBasaltMat);
+            rightHorn.position.set(0.62, 3.35, -2.7);
+            rightHorn.rotation.set(0.3, 0, -0.45);
+            nandiStatue.add(rightHorn);
+
+            nandiGroup.add(nandiStatue);
+            scene.add(nandiGroup);
+            zoneAnchors.nandi = new THREE.Vector3(0, 1, 22);
+
+            // -----------------------------------------------------------------
+            // E. MAHA MANDAPAM & MUKHA MANDAPAM (STOP 4)
+            // -----------------------------------------------------------------
+            const mandapamGroup = new THREE.Group();
+
+            // Continuous High Granite Adhishthana (Molded Plinth)
+            const mainPlinth = new THREE.Mesh(new THREE.BoxGeometry(19, 3.2, 26), carvedDarkMat);
+            mainPlinth.position.set(0, 1.8, -3);
+            mainPlinth.castShadow = true; mainPlinth.receiveShadow = true;
+            mandapamGroup.add(mainPlinth);
+
+            // Grand East Entrance Staircase leading up to Mukha Mandapam
+            for (let s = 0; s < 6; s++) {
+                const step = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.5, 4.5 - s * 0.65), sandstoneMat);
+                step.position.set(0, 0.45 + s * 0.5, 11.8 - s * 0.32);
+                step.castShadow = true; step.receiveShadow = true;
+                mandapamGroup.add(step);
+            }
+
+            // Twin Guardian Dvarapala Pedestals flanking the entrance
+            [-4.6, 4.6].forEach(dx => {
+                const guardBase = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 1.8), carvedDarkMat);
+                guardBase.position.set(dx, 1.3, 10.6);
+                mandapamGroup.add(guardBase);
+
+                const guardFigure = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 3.4, 8), darkBasaltMat);
+                guardFigure.position.set(dx, 4.0, 10.6);
+                guardFigure.castShadow = true;
+                mandapamGroup.add(guardFigure);
+            });
+
+            // Mukha Mandapam (Front Pillared Porch: Z = +3 to +10)
+            const mukhaRoof = new THREE.Mesh(new THREE.BoxGeometry(15.5, 1.2, 7.5), sandstoneMat);
+            mukhaRoof.position.set(0, 9.8, 6.2);
+            mukhaRoof.castShadow = true;
+            mandapamGroup.add(mukhaRoof);
+
+            for (let mx = -6; mx <= 6; mx += 4) {
+                for (let mz = 3.5; mz <= 9; mz += 5.5) {
+                    const col = new THREE.Mesh(new THREE.BoxGeometry(0.85, 6.2, 0.85), sandstoneMat);
+                    col.position.set(mx, 6.4, mz);
+                    col.castShadow = true;
+                    mandapamGroup.add(col);
+                }
+            }
+
+            // Maha Mandapam (Great Enclosed Assembly Hall: Z = -16 to +3)
+            const mahaBody = new THREE.Mesh(new THREE.BoxGeometry(18.2, 7.2, 19), sandstoneMat);
+            mahaBody.position.set(0, 7.0, -6.5);
+            mahaBody.castShadow = true; mahaBody.receiveShadow = true;
+            mandapamGroup.add(mahaBody);
+
+            // Two-tiered ornamental wall pilasters & cornice moldings
+            const midBelt = new THREE.Mesh(new THREE.BoxGeometry(19.0, 0.65, 19.8), carvedDarkMat);
+            midBelt.position.set(0, 7.0, -6.5);
+            mandapamGroup.add(midBelt);
+
+            const mahaCornice = new THREE.Mesh(new THREE.BoxGeometry(19.4, 1.0, 20.2), carvedDarkMat);
+            mahaCornice.position.set(0, 10.9, -6.5);
+            mahaCornice.castShadow = true;
+            mandapamGroup.add(mahaCornice);
+
+            // Decorative Parapet Kudu Shrines along Maha Mandapam Roof Edge
+            for (let kz = -14; kz <= 1; kz += 3.7) {
+                [-8.6, 8.6].forEach(kx => {
+                    const kudu = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 1.8), sandstoneMat);
+                    kudu.position.set(kx, 12.0, kz);
+                    mandapamGroup.add(kudu);
+                });
+            }
+
+            scene.add(mandapamGroup);
+            zoneAnchors.mandapam = new THREE.Vector3(0, 1, -3);
+
+            // -----------------------------------------------------------------
+            // F. SRI VIMANA (216-FT PYRAMIDAL TOWER) & KUMBAM CAPSTONE (STOPS 5 & 6)
+            // -----------------------------------------------------------------
+            const vimanaGroup = new THREE.Group();
+            vimanaGroup.position.set(0, 0.2, -26);
+
+            // Garbhagriha (Sanctum) Massive Square Base (Upapitha + Adhishthana + Double-Tiered Wall)
+            const vimanaPlinth = new THREE.Mesh(new THREE.BoxGeometry(23.5, 3.8, 23.5), carvedDarkMat);
+            vimanaPlinth.position.y = 1.9;
+            vimanaPlinth.castShadow = true; vimanaPlinth.receiveShadow = true;
+            vimanaGroup.add(vimanaPlinth);
+
+            // Lower & Upper Sanctum Wall Stories
+            const sanctumLower = new THREE.Mesh(new THREE.BoxGeometry(21.4, 5.2, 21.4), sandstoneMat);
+            sanctumLower.position.y = 6.4;
+            sanctumLower.castShadow = true; sanctumLower.receiveShadow = true;
+            vimanaGroup.add(sanctumLower);
+
+            const sanctumDivider = new THREE.Mesh(new THREE.BoxGeometry(22.4, 0.85, 22.4), carvedDarkMat);
+            sanctumDivider.position.y = 9.3;
+            vimanaGroup.add(sanctumDivider);
+
+            const sanctumUpper = new THREE.Mesh(new THREE.BoxGeometry(20.6, 4.8, 20.6), sandstoneMat);
+            sanctumUpper.position.y = 12.1;
+            sanctumUpper.castShadow = true; sanctumUpper.receiveShadow = true;
+            vimanaGroup.add(sanctumUpper);
+
+            const mainCornice = new THREE.Mesh(new THREE.BoxGeometry(22.2, 1.1, 22.2), carvedDarkMat);
+            mainCornice.position.y = 14.9;
+            mainCornice.castShadow = true;
+            vimanaGroup.add(mainCornice);
+
+            // 13 Diminishing Pyramidal Tiers (Talas) of the Sri Vimana
+            const numTalas = 13;
+            let talaY = 15.45;
+            const startWidth = 19.6;
+            const endWidth = 7.4;
+
+            for (let i = 0; i < numTalas; i++) {
+                const progress = i / (numTalas - 1);
+                const w = THREE.MathUtils.lerp(startWidth, endWidth, progress);
+                const h = THREE.MathUtils.lerp(1.85, 1.25, progress);
+
+                // Main tier core
+                const tierMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(w, h, w),
+                    i % 2 === 0 ? sandstoneMat : carvedDarkMat
+                );
+                tierMesh.position.y = talaY + h / 2;
+                tierMesh.castShadow = true;
+                tierMesh.receiveShadow = true;
+                vimanaGroup.add(tierMesh);
+
+                // Overhanging Kapota (Cornice) + Miniature Shrine Silhouettes (Karnakutas & Salas)
+                const ledge = new THREE.Mesh(new THREE.BoxGeometry(w + 0.75, 0.34, w + 0.75), carvedDarkMat);
+                ledge.position.y = talaY + h;
+                vimanaGroup.add(ledge);
+
+                // Corner miniature shrine turrets (Karnakutas) for architectural silhouette
+                const turretSize = Math.max(0.65, w * 0.085);
+                const offset = w * 0.48;
+                [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+                    const turret = new THREE.Mesh(
+                        new THREE.BoxGeometry(turretSize, turretSize * 1.15, turretSize),
+                        sandstoneMat
+                    );
+                    turret.position.set(sx * offset, talaY + h + turretSize * 0.45, sz * offset);
+                    vimanaGroup.add(turret);
+                });
+
+                talaY += h + 0.16;
+            }
+
+            // Griva (Neck platform supporting the monolithic Capstone)
+            const griva = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.8, 2.2, 8), carvedDarkMat);
+            griva.rotation.y = Math.PI / 8;
+            griva.position.y = talaY + 1.1;
+            griva.castShadow = true;
+            vimanaGroup.add(griva);
+
+            // Four Sacred Nandi Bull Guardians seated at the corners of the Griva
+            [[-3.6, -3.6], [3.6, -3.6], [-3.6, 3.6], [3.6, 3.6]].forEach(([nx, nz]) => {
+                const cornerNandi = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.5), darkBasaltMat);
+                cornerNandi.position.set(nx, talaY + 1.6, nz);
+                cornerNandi.lookAt(nx * 2, talaY + 1.6, nz * 2);
+                vimanaGroup.add(cornerNandi);
+            });
+
+            // STOP 6: Monolithic 80-Ton Octagonal Kumbam / Shikara Dome
+            const shikaraY = talaY + 2.2;
+            const shikara = new THREE.Mesh(new THREE.SphereGeometry(4.75, 8, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), sandstoneMat);
+            shikara.rotation.y = Math.PI / 8;
+            shikara.scale.set(1.05, 0.92, 1.05);
+            shikara.position.y = shikaraY + 0.6;
+            shikara.castShadow = true;
+            vimanaGroup.add(shikara);
+
+            // Ornamental Lotus Petals (Padma) crowning the Shikara
+            const padma = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.8, 0.75, 16), carvedDarkMat);
+            padma.position.y = shikaraY + 3.45;
+            vimanaGroup.add(padma);
+
+            // Gilded Copper Stupi / Kalasam Finial
+            kalasamMesh = new THREE.Group();
+            const kalasamPot = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 12), goldMat);
+            kalasamPot.position.y = 0.7;
+            kalasamMesh.add(kalasamPot);
+
+            const kalasamSpire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.4, 16), goldMat);
+            kalasamSpire.position.y = 2.2;
+            kalasamMesh.add(kalasamSpire);
+
+            kalasamMesh.position.y = shikaraY + 3.7;
+            vimanaGroup.add(kalasamMesh);
+
+            scene.add(vimanaGroup);
+            zoneAnchors.vimana = new THREE.Vector3(0, 1, -26);
+            zoneAnchors.kumbam = new THREE.Vector3(0, shikaraY + 1.5, -26);
+            zoneAnchors.all = new THREE.Vector3(0, 1, -4);
+        }
+
+        function setupFocusIndicator() {
+            // Subtle golden ring on the courtyard floor highlighting the active tour stop
+            const ringGeo = new THREE.RingGeometry(6.5, 7.2, 48);
+            ringGeo.rotateX(-Math.PI / 2);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0xffc857,
+                transparent: true,
+                opacity: 0.42,
+                side: THREE.DoubleSide
+            });
+            focusRing = new THREE.Mesh(ringGeo, ringMat);
+            focusRing.position.set(0, 0.45, -4);
+            scene.add(focusRing);
+
+            // Warm accent point light illuminating the active architectural feature
+            focusLight = new THREE.PointLight(0xffb84d, 1.4, 48);
+            focusLight.position.set(0, 14, -4);
+            scene.add(focusLight);
+        }
+
+        // =========================================================================
+        // 4. GUIDED TOUR NAVIGATION & UI SYNCHRONIZATION
+        // =========================================================================
+        function initUI() {
+            const dotsContainer = document.getElementById('step-dots');
+            TOUR_STOPS.forEach((stop, index) => {
+                const btn = document.createElement('button');
+                btn.setAttribute('aria-label', `Go to stop ${index + 1}: ${stop.title}`);
+                btn.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-all duration-300 cursor-pointer bg-amber-200/25 hover:bg-amber-300/60';
+                btn.addEventListener('click', () => {
+                    goToStop(index);
+                });
+                dotsContainer.appendChild(btn);
+            });
+
+            document.getElementById('prev-btn').addEventListener('click', () => {
+                goToStop((currentStopIndex - 1 + TOUR_STOPS.length) % TOUR_STOPS.length);
+            });
+
+            document.getElementById('next-btn').addEventListener('click', () => {
+                goToStop((currentStopIndex + 1) % TOUR_STOPS.length);
+            });
+
+            // Auto-Play Toggle
+            const autoPlayBtn = document.getElementById('autoplay-btn');
+            autoPlayBtn.addEventListener('click', () => {
+                isAutoPlaying = !isAutoPlaying;
+                autoPlayTimer = 0;
+                updateAutoPlayUI();
+            });
+
+            // Toggle Info Card Visibility
+            const toggleCardBtn = document.getElementById('toggle-card-btn');
+            const infoCard = document.getElementById('info-card');
+            let cardVisible = true;
+            toggleCardBtn.addEventListener('click', () => {
+                cardVisible = !cardVisible;
+                if (cardVisible) {
+                    infoCard.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                } else {
+                    infoCard.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                }
+            });
+
+            // Keyboard Arrow Navigation
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    goToStop((currentStopIndex + 1) % TOUR_STOPS.length);
+                } else if (e.key === 'ArrowLeft') {
+                    goToStop((currentStopIndex - 1 + TOUR_STOPS.length) % TOUR_STOPS.length);
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    isAutoPlaying = !isAutoPlaying;
+                    autoPlayTimer = 0;
+                    updateAutoPlayUI();
+                }
+            });
+
+            // Load initial stop
+            goToStop(0, true);
+        }
+
+        function updateAutoPlayUI() {
+            const dot = document.getElementById('autoplay-dot');
+            const label = document.getElementById('autoplay-label');
+            const btn = document.getElementById('autoplay-btn');
+
+            if (isAutoPlaying) {
+                dot.classList.remove('bg-amber-500/50');
+                dot.classList.add('bg-emerald-400', 'animate-pulse');
+                label.textContent = 'Playing Tour...';
+                btn.classList.add('border-amber-400/70', 'gold-glow');
+            } else {
+                dot.classList.add('bg-amber-500/50');
+                dot.classList.remove('bg-emerald-400', 'animate-pulse');
+                label.textContent = 'Auto-Play Tour';
+                btn.classList.remove('border-amber-400/70', 'gold-glow');
+            }
+        }
+
+        function goToStop(index, instant = false) {
+            currentStopIndex = index;
+            autoPlayTimer = 0;
+            const stop = TOUR_STOPS[index];
+
+            // Set smooth camera transition targets
+            targetCamPos.copy(stop.camPos);
+            targetLookAt.copy(stop.targetPos);
+            isTransitioning = true;
+
+            if (instant) {
+                camera.position.copy(targetCamPos);
+                controls.target.copy(targetLookAt);
+                isTransitioning = false;
+            }
+
+            // Update 3D focus beacon position & scale
+            const anchor = zoneAnchors[stop.focusZone] || zoneAnchors.all;
+            focusRing.position.set(anchor.x, anchor.y, anchor.z);
+            focusLight.position.set(anchor.x, anchor.y + 12, anchor.z + 4);
+
+            const ringScale = stop.focusZone === 'all' ? 3.8 : (stop.focusZone === 'kumbam' ? 0.85 : 1.55);
+            focusRing.scale.set(ringScale, ringScale, 1);
+
+            // Update Info Card DOM
+            document.getElementById('step-badge').textContent = `Stop 0${stop.id} / 0${TOUR_STOPS.length}`;
+            document.getElementById('stop-tamil').textContent = stop.tamil;
+            document.getElementById('stop-title').textContent = stop.title;
+            document.getElementById('stop-desc').textContent = stop.description;
+            document.getElementById('stop-highlight').textContent = stop.highlight;
+
+            // Render Dimension/Fact Pills
+            const specsContainer = document.getElementById('stop-specs');
+            specsContainer.innerHTML = '';
+            stop.specs.forEach(spec => {
+                const pill = document.createElement('span');
+                pill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 text-amber-200 border border-amber-400/25';
+                pill.textContent = spec;
+                specsContainer.appendChild(pill);
+            });
+
+            // Update Progress Dots & Bar
+            const dots = document.getElementById('step-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                if (i === index) {
+                    dots[i].className = 'w-6 sm:w-7 h-2.5 sm:h-3 rounded-full transition-all duration-300 cursor-pointer bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)]';
+                } else {
+                    dots[i].className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-all duration-300 cursor-pointer bg-amber-200/25 hover:bg-amber-300/60';
+                }
+            }
+
+            if (!isAutoPlaying) {
+                const pct = ((index + 1) / TOUR_STOPS.length) * 100;
+                document.getElementById('progress-bar').style.width = `${pct}%`;
+            }
+        }
+
+        // =========================================================================
+        // 5. ANIMATION LOOP & RESPONSIVE RESIZING
+        // =========================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // Smoothly interpolate camera & orbit target during step transitions
+            if (isTransitioning) {
+                const lerpFactor = 1 - Math.exp(-2.8 * delta);
+                camera.position.lerp(targetCamPos, lerpFactor);
+                controls.target.lerp(targetLookAt, lerpFactor);
+
+                if (camera.position.distanceTo(targetCamPos) < 0.08 &&
+                    controls.target.distanceTo(targetLookAt) < 0.08) {
+                    isTransitioning = false;
+                }
+            }
+
+            // Gentle breathing pulse on the focus indicator ring & golden kalasam shimmer
+            if (focusRing) {
+                focusRing.material.opacity = 0.28 + Math.sin(elapsed * 2.6) * 0.14;
+            }
+            if (kalasamMesh) {
+                kalasamMesh.rotation.y = elapsed * 0.35;
+            }
+
+            // Auto-Play Tour timer progression
+            if (isAutoPlaying) {
+                autoPlayTimer += delta;
+                const progressPct = Math.min(100, (autoPlayTimer / AUTO_PLAY_DURATION) * 100);
+                document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+                if (autoPlayTimer >= AUTO_PLAY_DURATION) {
+                    goToStop((currentStopIndex + 1) % TOUR_STOPS.length);
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        window.onload = function () {
+            initThreeJS();
+            initUI();
+            animate();
+        };
+    </script>
+</body>
+</html>

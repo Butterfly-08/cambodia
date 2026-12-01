@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'skip_to_content' => 'Skip to main content',
+    'nav' => [
+        'home' => 'Home',
+        'temples' => 'Temples',
+        'donations' => 'Donations',
+        'blog' => 'Blog',
+        'about' => 'About',
+        'transparency' => 'Transparency',
+        'support' => 'Support',
+        'donor_dashboard' => 'Donor Dashboard',
+        'admin_dashboard' => 'Admin Portal',
+        'login' => 'Sign In',
+        'register' => 'Register',
+        'logout' => 'Sign Out',
+    ],
+    'hero' => [
+        'eyebrow' => 'Sacred Stewardship • Transparent Seva',
+        'title' => 'Sustain Timeless Temples & Sacred Sevas with Trust',
+        'subtitle' => 'Discover heritage shrines, support daily Annadanam, Pooja sponsorships, and temple restoration with verified receipts.',
+        'primary_cta' => 'Donate Now',
+        'secondary_cta' => 'Explore Temples',
+        'reduce_motion' => 'Static Scene',
+        'enable_motion' => '3D Motion',
+    ],
+    'sections' => [
+        'featured_temples' => 'Featured Temples',
+        'featured_temples_desc' => 'Verified shrine profiles with daily ritual timings and approved stewardship campaigns.',
+        'donation_categories' => 'Ways to Contribute',
+        'donation_categories_desc' => 'Choose between general temple upkeep or earmarked sevas governed by transparent accounting.',
+        'active_campaigns' => 'Active Seva Campaigns',
+        'temple_story_eyebrow' => 'A moment of heritage',
+        'temple_story_title' => 'Experience the Temple in Motion',
+        'temple_story_desc' => 'Take a closer look at the artistry and atmosphere of India’s sacred temple heritage.',
+        'how_it_works' => 'How Your Contribution Is Handled',
+        'faq_preview' => 'Common Questions',
+        'final_cta_title' => 'Offer Your Sankalpa with Confidence',
+        'final_cta_desc' => 'Every verified donation receives an official receipt and contributes directly to the selected temple purpose.',
+    ],
+    'footer' => [
+        'privacy' => 'Privacy Policy',
+        'terms' => 'Terms of Use',
+        'refund' => 'Refund Policy',
+        'donation_policy' => 'Donation Policy',
+        'cookie' => 'Cookie Notice',
+        'faq' => 'FAQ',
+    ],
+];
+

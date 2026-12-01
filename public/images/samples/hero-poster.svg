@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="Stylized temple gopuram silhouette against warm sunrise">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#43100C"/>
+      <stop offset="55%" stop-color="#5E1914"/>
+      <stop offset="100%" stop-color="#D97724"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="68%" r="42%">
+      <stop offset="0%" stop-color="#F6D58E" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#5E1914" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#sky)"/>
+  <rect width="1200" height="600" fill="url(#sun)"/>
+  <g fill="#231F20" opacity="0.92">
+    <rect x="460" y="340" width="280" height="260"/>
+    <rect x="485" y="275" width="230" height="65"/>
+    <rect x="510" y="220" width="180" height="55"/>
+    <rect x="535" y="175" width="130" height="45"/>
+    <rect x="560" y="135" width="80" height="40"/>
+    <polygon points="555,135 600,95 645,135"/>
+    <rect x="596" y="75" width="8" height="22" fill="#C59B27"/>
+    <circle cx="600" cy="70" r="7" fill="#C59B27"/>
+    <rect x="180" y="430" width="900" height="170" opacity="0.7"/>
+  </g>
+</svg>
+

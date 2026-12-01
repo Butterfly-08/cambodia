@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Sample hilltop temple and diya lamp illustration">
+  <rect width="640" height="400" fill="#F3ECE0"/>
+  <path d="M0,340 Q200,220 320,240 Q460,260 640,340 L640,400 L0,400 Z" fill="#D5C7B2"/>
+  <rect x="260" y="150" width="120" height="95" fill="#5E1914"/>
+  <polygon points="250,150 320,95 390,150" fill="#D97724"/>
+  <circle cx="320" cy="85" r="8" fill="#C59B27"/>
+</svg>
+
