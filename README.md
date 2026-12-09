@@ -55,6 +55,12 @@ php artisan serve
 
 > **Before Production Launch:** Do not seed sample data in production. Remove sample temples/campaigns/users, set `APP_DEBUG=false`, configure MySQL 8, SMTP, and live payment gateway credentials in environment variables.
 
+## Static Netlify Site
+
+Netlify publishes a standalone heritage site from `static/dist`. The settings in `netlify.toml` run `node stage.mjs` from `static/`, copying the static pages and selected public media and tour files. The deploy does not include PHP code or require Composer, Laravel, or a database.
+
+Edit the static pages in `static/site/`. The Netlify edition includes the temple film and the 3D tour; donations, sign-in, and the admin portal still require the separate Laravel app. The Laravel `npm run build` command remains unchanged and still outputs its assets to `public/build`.
+
 ## Running Tests
 ```powershell
 php artisan test
